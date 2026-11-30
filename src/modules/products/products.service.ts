@@ -8,7 +8,7 @@ export class ProductsService {
     constructor(private prisma: PrismaService) {}
 
     async findAll(q: QueryProductsDto) {
-        const where: Prisma.ProductScalarWhereInput = {
+        const where: Prisma.ProductWhereInput = {
             active: true,
             ...(q.category && { category: { slug: q.category } }),
             ...(q.search && { name: { contains: q.search, mode: 'insensitive' } }),
