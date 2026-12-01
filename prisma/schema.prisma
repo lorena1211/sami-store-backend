@@ -25,7 +25,7 @@ model User {
   email     String    @unique
   password  String    
   name      String    
-  Role      Role      @default(CUSTOMER)
+  role      Role      @default(CUSTOMER)
   orders    Order[]
   createdAt DateTime  @default(now())
 }
