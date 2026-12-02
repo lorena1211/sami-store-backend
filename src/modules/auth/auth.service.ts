@@ -14,7 +14,7 @@ export class AuthService {
         }
         const password = await bcrypt.hash(dto.password, 10);
         const user = await this.users.create({ ...dto, password });
-        return this.sign(user.id, user.email, user.Role);
+        return this.sign(user.id, user.email, user.role);
     }
 
     async login(dto: LoginDto) {
@@ -22,7 +22,7 @@ export class AuthService {
         if(!user || !(await bcrypt.compare(dto.password, user.password))) {
             throw new UnauthorizedException('Invalid Credentials');
         }
-        return this.sign(user.id, user.email, user.Role);
+        return this.sign(user.id, user.email, user.role);
     }
 
     private sign(id: string, email: string, role: string) {

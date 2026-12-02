@@ -12,9 +12,11 @@ import { Role } from '../../generated/prisma/client';
 export class ProductsController {
     constructor(private products: ProductsService) {}
 
+    // Publics
     @Get() findAll(@Query() q: QueryProductsDto) { return this.products.findAll(q); }
     @Get(':id') findOne(@Param('id', ParseUUIDPipe) id: string) { return this.products.findOne(id); }
 
+    // Only ADMIN
     @ApiBearerAuth() @UseGuards(JwtAuthGuard, RolesGuard) @Roles(Role.ADMIN)
     @Post() create(@Body() dto: CreateProductDto) { return this.products.create(dto); }
 
