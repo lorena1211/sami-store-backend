@@ -1,11 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProductDto, QueryProductsDto, UpdateProductDto } from './dto/product.dto';
 import { Prisma } from '../../generated/prisma/client';
 
 @Injectable()
 export class ProductsService {
-    constructor(private prisma: PrismaService) {}
+    constructor(private prisma: PrismaService) { }
 
     async findAll(q: QueryProductsDto) {
         const where: Prisma.ProductWhereInput = {
@@ -30,7 +30,7 @@ export class ProductsService {
                 where,
                 include: { category: true, variants: true },
                 orderBy: { createdAt: 'desc' },
-                skip: (q.page -1) * q.limit,
+                skip: (q.page - 1) * q.limit,
                 take: q.limit,
             }),
             this.prisma.product.count({ where }),
@@ -44,16 +44,30 @@ export class ProductsService {
             where: { id },
             include: { category: true, variants: true },
         });
-        if (!product) throw new NotFoundException('Product not found');
+        if (!product || !product.active) {
+            throw new NotFoundException('Product not found');
+        }
         return product;
     }
 
-    create(dto: CreateProductDto) {
+    async create(dto: CreateProductDto) {
         const { variants, ...data } = dto;
-        return this.prisma.product.create({
-            data: { ...data, variants: { create: variants } },
-            include: { variants: true },
-        });
+        try {
+            return this.prisma.product.create({
+                data: { ...data, variants: { create: variants } },
+                include: { category: true, variants: true },
+            });
+        }
+        catch (error: any) {
+            if(error?.code === 'P2002') {
+                throw new ConflictException('There are repeated variants (same size and color)');
+            }
+            if(error?.code === 'P2003') {
+                throw new NotFoundException('Category do not exists');
+            }
+            throw error;
+        }
+        
     }
 
     async update(id: string, dto: UpdateProductDto) {
@@ -65,7 +79,7 @@ export class ProductsService {
                 ...data,
                 ...(variants && { variants: { deleteMany: {}, create: variants } }),
             },
-            include: { variants: true },
+            include: { category: true, variants: true },
         });
     }
 

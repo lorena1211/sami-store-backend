@@ -1,4 +1,4 @@
-import { IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Min, ValidateNested } from "class-validator";
+import { ArrayMinSize, IsArray, IsInt, IsNumber, IsOptional, IsString, IsUUID, Min, ValidateNested } from "class-validator";
 import { Type } from 'class-transformer';
 import { PartialType } from "@nestjs/swagger";
 
@@ -14,7 +14,7 @@ export class CreateProductDto {
     @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) price: number;
     @IsOptional() @IsString() imageUrl?: string;
     @IsUUID() categoryId: string;
-    @IsArray() @ValidateNested({ each: true }) @Type(() => VariantDto)
+    @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => VariantDto)
     variants: VariantDto[];
 }
 
