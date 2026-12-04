@@ -1,5 +1,6 @@
 import { Type } from "class-transformer";
-import { ArrayMinSize, IsArray, IsInt, IsUUID, Min, ValidateNested } from "class-validator";
+import { ArrayMinSize, IsArray, IsEnum, IsInt, IsUUID, Min, ValidateNested } from "class-validator";
+import { OrderStatus } from "../../../generated/prisma/enums";
 
 class OrderItemDto {
     @IsUUID() variantId: string;
@@ -9,4 +10,8 @@ class OrderItemDto {
 export class CreateOrderDto {
     @IsArray() @ArrayMinSize(1) @ValidateNested({ each: true }) @Type(() => OrderItemDto)
     items: OrderItemDto[];
+}
+
+export class UpdateOrderStatusDto {
+    @IsEnum(OrderStatus) status: OrderStatus;
 }
