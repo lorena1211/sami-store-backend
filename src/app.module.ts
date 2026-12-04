@@ -22,7 +22,6 @@ import { UploadsModule } from './modules/uploads/uploads.module';
     CategoriesModule,
     ProductsModule,
     OrdersModule,
-    OrdersModule,
     UploadsModule,
     UploadsModule,
   ],
