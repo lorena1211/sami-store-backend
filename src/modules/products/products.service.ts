@@ -59,28 +59,60 @@ export class ProductsService {
             });
         }
         catch (error: any) {
-            if(error?.code === 'P2002') {
+            if (error?.code === 'P2002') {
                 throw new ConflictException('There are repeated variants (same size and color)');
             }
-            if(error?.code === 'P2003') {
+            if (error?.code === 'P2003') {
                 throw new NotFoundException('Category do not exists');
             }
             throw error;
         }
-        
+
     }
 
     async update(id: string, dto: UpdateProductDto) {
         await this.findOne(id);
         const { variants, ...data } = dto;
-        return this.prisma.product.update({
-            where: { id },
-            data: {
-                ...data,
-                ...(variants && { variants: { deleteMany: {}, create: variants } }),
-            },
-            include: { category: true, variants: true },
+
+        return this.prisma.$transaction(async (tx) => {
+            if (variants) {
+                // Create or update sending variants
+                for (const v of variants) {
+                    await tx.variant.upsert({
+                        where: {
+                            productId_size_color: { productId: id, size: v.size, color: v.color },
+                        },
+                        update: { stock: v.stock },
+                        create: { productId: id, size: v.size, color: v.color, stock: v.stock },
+                    });
+                }
+
+                // Treat the variants that do not come in the list
+                const keep = new Set(variants.map((v) => `${v.size}|${v.color}`));
+                const existing = await tx.variant.findMany({
+                    where: { productId: id },
+                    include: { _count: { select: { orderItems: true } } },
+                });
+
+                for (const e of existing) {
+                    if (keep.has(`${e.size}|${e.color}`)) continue;
+
+                    if (e._count.orderItems === 0) {
+                        await tx.variant.delete({ where: { id: e.id } });
+                    } else {
+                        await tx.variant.update({ where: { id: e.id }, data: { stock: 0 } });
+                    }
+                }
+            }
+
+            return tx.product.update({
+                where: { id },
+                data,
+                include: { category: true, variants: true },
+            });
         });
+
+
     }
 
     async remove(id: string) {

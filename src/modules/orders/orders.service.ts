@@ -22,7 +22,7 @@ export class OrdersService {
   constructor(private prisma: PrismaService) {}
 
   async create(userId: string, dto: CreateOrderDto) {
-    // JOin repeated lines of the same variant into a single line
+    // Join repeated lines of the same variant into a single line
     const quantities = new Map<string, number>();
     for (const item of dto.items) {
       quantities.set(
@@ -40,7 +40,7 @@ export class OrdersService {
 
       if (variants.length !== ids.length) {
         throw new NotFoundException(
-          'Alguna variante no existe o no está disponible',
+          'Some variant does not exists or is not avaliable',
         );
       }
 
@@ -58,7 +58,7 @@ export class OrdersService {
 
         if (result.count === 0) {
           throw new BadRequestException(
-            `Stock insuficiente para ${variant.product.name} (${variant.size} / ${variant.color})`,
+            `Stock not enough for ${variant.product.name} (${variant.size} / ${variant.color})`,
           );
         }
 
@@ -122,7 +122,7 @@ export class OrdersService {
       }
       if (order.status === OrderStatus.CANCELLED) {
         throw new BadRequestException(
-          'Un pedido cancelado no se puede reactivar',
+          'A cancelled order can not be reactivated',
         );
       }
 
